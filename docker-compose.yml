@@ -1,0 +1,29 @@
+# docker-compose.yml
+version: "3.9"
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: growth
+      POSTGRES_PASSWORD: growth
+      POSTGRES_DB: growth
+    ports: ["5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+  backend:
+    build: .
+    environment:
+      DATABASE_URL: postgresql+psycopg2://growth:growth@db:5432/growth
+      SECRET_KEY: dev-secret
+    depends_on: [db]
+    ports: ["8080:8080"]
+  frontend:
+    image: node:20
+    working_dir: /app
+    volumes:
+      - ./frontend:/app
+    command: bash -lc "npm install && npm run dev"
+    ports: ["5173:5173"]
+    depends_on: [backend]
+volumes:
+  pgdata:
